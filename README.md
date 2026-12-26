@@ -4,13 +4,15 @@
 
 RIGOR is an independent open-source toolkit designed for small teams and
 developers who need reproducible file ingestion without a database server or
-cloud service. The initial release is a working core, not a full enterprise ETL platform.
+cloud service. RIGOR 0.2 is a working core with optional Excel profiling and data contracts, not a full enterprise ETL platform.
 
 ## Features
 
 - SHA-256 content-addressed file archives and duplicate detection
 - SQLite ingestion history and status events
 - Streaming UTF-8 CSV quality profiles, including blank/malformed rows and missing values
+- Declarative JSON CSV data contracts (required values, integer, decimal, ISO dates, boolean, extra columns)
+- Optional read-only XLSX worksheet profiling; never evaluates formulas
 - Non-destructive folder polling
 - SQLite snapshots and archive integrity verification
 - JSON status reports, standard-library runtime, no network calls
@@ -53,6 +55,8 @@ duplicates. Files are not deleted or moved from the input directory.
 | --- | --- |
 | init | Initialize workspace |
 | profile FILE | Inspect CSV without creating a workspace |
+| check FILE CONTRACT | Validate CSV against JSON contract; exit 1 for failed checks |
+| profile-excel FILE | Profile XLSX worksheets (optional extra) |
 | ingest FILE | Archive, validate and record one file |
 | watch | Poll inbox (--once or --interval) |
 | status | Aggregate records and events |
@@ -62,9 +66,11 @@ duplicates. Files are not deleted or moved from the input directory.
 
 ## Scope and limitations
 
-- CSV is supported for structured profiling; other files are archived as opaque
-  bytes. Excel parsing, schema mapping, date normalization, quarantine workflow,
-  retention scheduling, GUI and connectors are planned, not implemented.
+- CSV is supported for structured ingestion profiling; other inputs are archived
+  as opaque bytes. XLSX profiling is an explicit, read-only command using the
+  optional extra; it does not automatically validate ingested XLSX files. Contracts
+  validate CSV explicitly and do not modify or gate ordinary ingestion. Schema
+  mapping, date normalization, quarantine, GUI and connectors are planned.
 - Malformed CSV or duplicate/empty headers are rejected. Blank rows and missing
   values are reported, not silently deleted.
 - SQLite snapshots do not contain archived file bytes. Back up the entire
@@ -77,6 +83,20 @@ duplicates. Files are not deleted or moved from the input directory.
   controls or encryption. Audit history is not tamper-proof.
 - File metadata checks are best effort; use atomic producer delivery.
 - No claims about adoption, download counts or performance are made.
+
+## Data quality and Excel
+
+```sh
+rigor check examples/sample.csv examples/contract.json
+python -m pip install ".[excel]"
+rigor profile-excel your-workbook.xlsx
+python examples/run_demo.py
+```
+
+Contract results include issue codes and column names but not offending cell values.
+Dates must use YYYY-MM-DD. Decimal values must be finite. Excel formulas are
+inspected as text, without evaluating them. Use trusted workbooks only; do not
+expose parsing to untrusted uploads as a network service.
 
 ## Development
 

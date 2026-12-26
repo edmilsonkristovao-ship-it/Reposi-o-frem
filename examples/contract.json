@@ -1,0 +1,8 @@
+{
+  "allow_extra_columns": false,
+  "columns": {
+    "record_id": {"type": "integer", "required": true},
+    "category": {"type": "string", "required": true},
+    "value": {"type": "decimal", "required": false}
+  }
+}

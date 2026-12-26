@@ -6,6 +6,8 @@ from pathlib import Path
 from .workspace import Workspace
 from .ingest import ingest, digest_file
 from .validate import profile_csv
+from .contracts import validate_contract
+from .excel import profile_xlsx
 from .backup import backup_database
 from .audit import summary, write_report
 from .watch import scan, watch
@@ -20,9 +22,17 @@ def main(argv=None):
     p = sub.add_parser("ingest"); p.add_argument("file", type=Path); p.add_argument("--delimiter", default=",")
     p = sub.add_parser("profile"); p.add_argument("file", type=Path); p.add_argument("--delimiter", default=",")
     p = sub.add_parser("watch"); p.add_argument("--once", action="store_true"); p.add_argument("--interval", type=float, default=5); p.add_argument("--delimiter", default=",")
+    p = sub.add_parser("check"); p.add_argument("file", type=Path); p.add_argument("contract", type=Path); p.add_argument("--delimiter", default=",")
+    p = sub.add_parser("profile-excel"); p.add_argument("file", type=Path)
     args = parser.parse_args(argv)
     try:
-        if args.command == "profile":
+        if args.command == "check":
+            result = validate_contract(args.file, args.contract, args.delimiter)
+            print(json.dumps(result, indent=2))
+            return 0 if result["passed"] else 1
+        elif args.command == "profile-excel":
+            result = profile_xlsx(args.file)
+        elif args.command == "profile":
             result = profile_csv(args.file, args.delimiter)
         else:
             ws = Workspace(args.root).initialize()

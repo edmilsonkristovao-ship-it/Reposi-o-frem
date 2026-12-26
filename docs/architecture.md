@@ -5,6 +5,8 @@ The CLI provides orchestration over independent standard-library modules:
 - workspace: directory contract and SQLite schema.
 - ingest: staged copying, SHA-256, duplicate lookup and durable archival.
 - validate: streaming data profiling, without modifying original rows.
+- contracts: streaming CSV schema and value validation; explicit read-only check.
+- excel: optional read-only XLSX profiles, independent of ingestion.
 - watch: polling adapter that tracks observed file signatures.
 - audit: event ledger and atomic JSON report.
 - backup: SQLite online backup and integrity check.
